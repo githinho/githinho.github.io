@@ -25,6 +25,7 @@ layout: default
   .album-trip { margin: 0.75rem 0 0; font-size: 0.95rem; }
   .album-photo { margin: 0; padding: 2.5em 0; display: flex; justify-content: center; }
   .album-photo a { display: block; cursor: zoom-in; }
+  .album-photo picture { display: block; }
   .album-photo img { display: block; width: 100%; height: auto; background: #f0f0f0; }
   .album-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e8e8e8; }
   .album-nav a { max-width: 45%; }
@@ -56,13 +57,21 @@ layout: default
     <a href="{{ base }}{{ file }}" itemprop="contentUrl"
        style="width: min(100%, calc(80vh * {{ p.w }} / {{ p.h }}));"
        data-pswp-width="{{ p.w }}" data-pswp-height="{{ p.h }}">
-      <img src="{{ base }}{{ file }}"
-           srcset="{{ base }}thumbs/{{ file }} {{ p.tw }}w, {{ base }}{{ file }} {{ p.w }}w"
-           sizes="(max-width: 800px) 100vw, 740px"
-           width="{{ p.w }}" height="{{ p.h }}"
-           style="aspect-ratio: {{ p.w }} / {{ p.h }};"
-           {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async"
-           itemprop="thumbnail" alt="Photo {{ p.n }} from {{ page.title }}">
+      <picture>
+        {%- if p.lw %}
+        {%- comment -%} Browsers that show WebP get the 1600px copy instead of the full photo. {%- endcomment %}
+        <source type="image/webp"
+                srcset="{{ base }}thumbs/{{ file }} {{ p.tw }}w, {{ base }}web/{{ set }}-{{ p.n }}.webp {{ p.lw }}w"
+                sizes="(max-width: 800px) 100vw, 740px">
+        {%- endif %}
+        <img src="{{ base }}{{ file }}"
+             srcset="{{ base }}thumbs/{{ file }} {{ p.tw }}w, {{ base }}{{ file }} {{ p.w }}w"
+             sizes="(max-width: 800px) 100vw, 740px"
+             width="{{ p.w }}" height="{{ p.h }}"
+             style="aspect-ratio: {{ p.w }} / {{ p.h }};"
+             {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async"
+             itemprop="thumbnail" alt="Photo {{ p.n }} from {{ page.title }}">
+      </picture>
     </a>
   </figure>
   {%- endfor %}

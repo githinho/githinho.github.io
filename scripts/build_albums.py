@@ -3,6 +3,8 @@
 
 For every folder in images/photos/<album>/ that holds <album>-1.jpg, <album>-2.jpg, ...:
   * makes a small copy of each photo in images/photos/<album>/thumbs/ (800px on the long side),
+  * makes a light WebP copy of each photo in images/photos/<album>/web/ (1600px on the long side),
+    which album pages show on phones and sharp (retina) screens instead of the full photo,
   * records each photo's width and height in _data/albums.yml (the site uses this to
     lay out photos without jumping and to size the lightbox),
   * creates a starter _photos/<album>.md if the album has no page yet,
@@ -14,7 +16,7 @@ Run it from the repository root after adding or changing photos:
     pip3 install pillow   # once
     python3 scripts/build_albums.py
 
-It only remakes thumbnails whose photo changed, so re-running it is cheap.
+It only remakes thumbnails and WebP copies whose photo changed, so re-running it is cheap.
 """
 import datetime
 import re
@@ -37,6 +39,7 @@ POST_WIDTHS = (480, 800, 1200, 1600)
 WEBP_QUALITY = 78
 THUMB_LONG_EDGE = 800
 THUMB_QUALITY = 80
+WEB_LONG_EDGE = 1600
 
 
 def photo_number(path, album):
@@ -53,6 +56,19 @@ def make_thumb(src, dst):
         im.thumbnail((THUMB_LONG_EDGE, THUMB_LONG_EDGE), Image.LANCZOS)
         dst.parent.mkdir(exist_ok=True)
         im.save(dst, "JPEG", quality=THUMB_QUALITY, optimize=True, progressive=True)
+        return im.size
+
+
+def make_web(src, dst):
+    """WebP copy of an album photo, 1600px on the long side (or the photo's own size if it is smaller)."""
+    if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
+        with Image.open(dst) as t:
+            return t.size
+    with Image.open(src) as im:
+        im = ImageOps.exif_transpose(im).convert("RGB")
+        im.thumbnail((WEB_LONG_EDGE, WEB_LONG_EDGE), Image.LANCZOS)
+        dst.parent.mkdir(exist_ok=True)
+        im.save(dst, "WEBP", quality=WEBP_QUALITY, method=6)
         return im.size
 
 
@@ -166,7 +182,8 @@ def main():
             with Image.open(src) as im:
                 w, h = ImageOps.exif_transpose(im).size
             tw, th = make_thumb(src, folder / "thumbs" / src.name)
-            lines.append(f"    - {{n: {n}, w: {w}, h: {h}, tw: {tw}, th: {th}}}")
+            lw, _ = make_web(src, folder / "web" / f"{src.stem}.webp")
+            lines.append(f"    - {{n: {n}, w: {w}, h: {h}, tw: {tw}, th: {th}, lw: {lw}}}")
         if album not in pages:
             page = PAGES / f"{album}.md"
             page.write_text(starter_page(album, len(photos)), encoding="utf-8")
