@@ -53,6 +53,8 @@ Posts use the `trip` layout by default (set in `_config.yml`).
    This writes `images/photos/<album>/thumbs/`, updates `_data/albums.yml`, and creates `_photos/<album>.md` if it is missing.
 3. Edit `_photos/<album>.md`: `title`, `description`, `year`, `country`, and `photos.main` (the number of the cover photo).
 4. Commit the photos, thumbs, `_data/albums.yml` and the page.
+5. To put it on the map at the top of /photos/, add a line to [`_data/places.yml`](_data/places.yml):
+   `<album>: { lat: 43.5081, lng: 16.4402 }` (latitude first; right-click the spot on openstreetmap.org to get the numbers).
 
 The gallery at `/photos/` lists every page in `_photos/`, newest `added` first, with a filter by `country`.
 
