@@ -1,0 +1,36 @@
+{%- comment -%}
+  Map with one pin per photo series. Pins come from _data/places.yml,
+  keyed by each album's photos.set. Leaflet is self-hosted under
+  assets/lib/, so the only outside requests are the OpenStreetMap tiles
+  (no cookies, no API key, no analytics).
+
+  Usage: {% include trip-map.html %}
+{%- endcomment -%}
+{%- assign map_albums = site.pages | where: "layout", "photo_set" | sort: "added" | reverse -%}
+<link rel="stylesheet" href="{{ '/assets/lib/leaflet/leaflet.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/lib/leaflet.markercluster/MarkerCluster.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/map.css' | relative_url }}">
+
+<div id="trip-map" class="trip-map" role="region" aria-label="Map of the photo series"></div>
+
+<script type="application/json" id="trip-map-data">
+[
+{%- assign first = true -%}
+{%- for album in map_albums -%}
+  {%- assign place = site.data.places[album.photos.set] -%}
+  {%- if place and place.lat and place.lng -%}
+    {%- unless first %},{% endunless %}
+  {"title": {{ album.title | jsonify }},
+   "description": {{ album.description | default: "" | jsonify }},
+   "url": {{ album.url | relative_url | jsonify }},
+   "count": {{ album.photos.size | default: 0 }},
+   "lat": {{ place.lat }}, "lng": {{ place.lng }}}
+    {%- assign first = false -%}
+  {%- endif -%}
+{%- endfor %}
+]
+</script>
+
+<script src="{{ '/assets/lib/leaflet/leaflet.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/lib/leaflet.markercluster/leaflet.markercluster.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/trip-map.js' | relative_url }}" defer></script>
