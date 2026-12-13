@@ -55,7 +55,12 @@ layout: default
   </section>
   {%- endif %}
 
-  <p style="margin-top: 3rem;"><a href="{{ '/posts/' | relative_url }}">All posts</a></p>
+  {%- comment -%} page.next is the newer post, page.previous the older one. {%- endcomment -%}
+  <nav class="trip-nav" aria-label="More trips">
+    {%- if page.next %}<a class="trip-nav-newer" href="{{ page.next.url | relative_url }}">&larr;&nbsp;{{ page.next.title | escape }}</a>{% endif %}
+    <a class="trip-nav-all" href="{{ '/posts/' | relative_url }}">All posts</a>
+    {%- if page.previous %}<a class="trip-nav-older" href="{{ page.previous.url | relative_url }}">{{ page.previous.title | escape }}&nbsp;&rarr;</a>{% endif %}
+  </nav>
 
   <a class="u-url" href="{{ page.url | relative_url }}" hidden></a>
 </article>
