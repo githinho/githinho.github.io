@@ -43,6 +43,8 @@ Posts use the `trip` layout by default (set in `_config.yml`).
 
 1. Put the photos in `images/photos/<set>/` named `<set>-1.jpg`, `<set>-2.jpg`, ...
 2. Add `_photos/<set>.md` like the existing ones (`layout: photo_set`, `photos.set`, `photos.size`, `photos.main` for the cover photo).
+3. To put it on the map at the top of /photos/, add a line to [`_data/places.yml`](_data/places.yml):
+   `<set>: { lat: 43.5081, lng: 16.4402 }` (latitude first; right-click the spot on openstreetmap.org to get the numbers).
 
 ## License
 
