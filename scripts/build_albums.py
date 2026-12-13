@@ -5,7 +5,11 @@ For every folder in images/photos/<album>/ that holds <album>-1.jpg, <album>-2.j
   * makes a small copy of each photo in images/photos/<album>/thumbs/ (800px on the long side),
   * records each photo's width and height in _data/albums.yml (the site uses this to
     lay out photos without jumping and to size the lightbox),
-  * creates a starter _photos/<album>.md if the album has no page yet.
+  * creates a starter _photos/<album>.md if the album has no page yet,
+  * makes sure _data/photo_names/<album>.yml lists every photo number, so each photo can get
+    a name (shown as its caption and used as its alt text); names already filled in are kept,
+  * makes light WebP copies, in several widths, of the photos used in trip posts
+    (covers and {% include trip-photo.html %}), in images/sized/, listed in _data/post_images.yml.
 
 Run it from the repository root after adding or changing photos:
 
@@ -28,6 +32,12 @@ ROOT = Path(__file__).resolve().parent.parent
 PHOTOS = ROOT / "images" / "photos"
 PAGES = ROOT / "_photos"
 DATA = ROOT / "_data" / "albums.yml"
+NAMES = ROOT / "_data" / "photo_names"
+POSTS = ROOT / "_posts"
+SIZED = ROOT / "images" / "sized"
+POST_IMAGES = ROOT / "_data" / "post_images.yml"
+POST_WIDTHS = (480, 800, 1200, 1600)
+WEBP_QUALITY = 78
 THUMB_LONG_EDGE = 800
 THUMB_QUALITY = 80
 
@@ -79,6 +89,87 @@ photos:
 """
 
 
+def update_names(album, title, numbers):
+    """Add a line for every photo number missing from _data/photo_names/<album>.yml. Never changes a filled-in name."""
+    path = NAMES / f"{album}.yml"
+    text = path.read_text(encoding="utf-8") if path.exists() else (
+        f"# Photo names for {title} (images/photos/{album}/{album}-N.jpg).\n"
+        "# Write a name after each number. It is shown under the photo and in the lightbox,\n"
+        "# and screen readers and search engines read it as the photo's description.\n"
+        "# A number with no name falls back to \"Photo N from <album title>\".\n"
+        "# Put names with a colon or # in quotes, e.g. 7: \"Split: the Riva at night\"\n"
+    )
+    have = {int(n) for n in re.findall(r"^(\d+):", text, re.MULTILINE)}
+    missing = [n for n in numbers if n not in have]
+    if not missing:
+        return 0
+    if not text.endswith("\n"):
+        text += "\n"
+    text += "".join(f"{n}:\n" for n in missing)
+    NAMES.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return len(missing)
+
+
+def album_title(page):
+    if page is None:
+        return None
+    m = re.search(r"^title:\s*(.+)$", page.read_text(encoding="utf-8"), re.MULTILINE)
+    return m.group(1).strip().strip("\"'") if m else None
+
+
+def post_image_paths():
+    """Site paths (/images/...) of every image used in a trip post: covers and trip-photo includes."""
+    paths = set()
+    for post in sorted(POSTS.glob("*.m*d*")):
+        text = post.read_text(encoding="utf-8")
+        for m in re.finditer(r"^cover:\s*[\"']?(/images/[^\s\"'#]+)", text, re.MULTILINE):
+            paths.add(m.group(1))
+        for inc in re.finditer(r"{%-?\s*include\s+trip-photo\.html(.*?)-?%}", text, re.DOTALL):
+            args = dict(re.findall(r"(\w+)=\s*[\"']?([^\s\"']+)", inc.group(1)))
+            if "set" in args and "n" in args:
+                paths.add(f"/images/photos/{args['set']}/{args['set']}-{args['n']}.jpg")
+            elif args.get("src", "").startswith("/images/"):
+                paths.add(args["src"])
+    return sorted(paths)
+
+
+def build_post_images():
+    """WebP copies of post images at POST_WIDTHS, plus the data the site needs to pick one per screen."""
+    lines = [
+        "# Made by scripts/build_albums.py. Do not edit by hand; re-run the script instead.",
+        "# Light WebP copies of the images used in trip posts, keyed by the original image path.",
+        "",
+    ]
+    for path in post_image_paths():
+        src = ROOT / path.lstrip("/")
+        if not src.exists():
+            print(f"WARNING: a post uses {path}, which does not exist")
+            continue
+        with Image.open(src) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            w, h = im.size
+            widths = [x for x in POST_WIDTHS if x < w] + ([w] if w <= POST_WIDTHS[-1] else [])
+            stem = Path(path).with_suffix("")
+            for x in widths:
+                dst = SIZED / f"{stem.relative_to('/images')}-{x}.webp"
+                if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
+                    continue
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                im.resize((x, round(h * x / w)), Image.LANCZOS).save(dst, "WEBP", quality=WEBP_QUALITY, method=6)
+        entry = f"w: {w}, h: {h}, webp: [{', '.join(map(str, widths))}]"
+        m = re.fullmatch(r"/images/photos/([^/]+)/\1-(\d+)\.jpe?g", path)
+        if m:
+            entry += f", set: {m.group(1)}, n: {m.group(2)}"
+            thumb = src.parent / "thumbs" / src.name
+            if thumb.exists():
+                with Image.open(thumb) as t:
+                    entry += f", jpg: /images/photos/{m.group(1)}/thumbs/{src.name}, jw: {t.size[0]}"
+        lines.append(f'"{path}": {{{entry}}}')
+    POST_IMAGES.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Wrote {POST_IMAGES.relative_to(ROOT)} ({len(lines) - 3} images)")
+
+
 def main():
     pages = album_pages()
     lines = ["# Made by scripts/build_albums.py. Do not edit by hand; re-run the script instead.", ""]
@@ -105,10 +196,14 @@ def main():
             page = PAGES / f"{album}.md"
             page.write_text(starter_page(album, len(photos)), encoding="utf-8")
             print(f"Created {page.relative_to(ROOT)}: fill in title, description, year and country.")
+        added = update_names(album, album_title(pages.get(album)) or album, numbers)
+        if added:
+            print(f"{album}: added {added} empty name lines to _data/photo_names/{album}.yml")
         print(f"{album}: {len(photos)} photos")
     DATA.parent.mkdir(exist_ok=True)
     DATA.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Wrote {DATA.relative_to(ROOT)}")
+    build_post_images()
     for p in problems:
         print("WARNING:", p)
 

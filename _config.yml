@@ -42,9 +42,19 @@ header_pages:
 exclude:
   - README.md
   - scripts/
+  - _templates
 
 include:
   - _photos
+
+# Every post in _posts/ is a trip post unless it sets its own layout.
+# See README.md ("Writing a trip post") and _templates/trip-post.md.
+defaults:
+  - scope:
+      path: ""
+      type: posts
+    values:
+      layout: trip
 
 # Exclude from processing.
 # The following items will not be processed, by default.

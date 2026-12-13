@@ -1,0 +1,60 @@
+---
+layout: default
+---
+{%- comment -%}
+  Layout for trip posts. Front matter it understands (all optional except title/date):
+    location:    "Dubrovnik, Croatia"
+    trip_dates:  "November 2020"
+    description: one or two sentences, shown at the top and in post lists
+    cover:       /images/photos/<set>/<set>-<n>.jpg (or any image path in the repo)
+    albums:      [lokrum, dubrovnik]   photo series (the `set` names in _photos/) to show below the post
+{%- endcomment -%}
+<article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+
+  <header class="post-header">
+    <h1 class="post-title p-name" itemprop="name headline">{{ page.title | escape }}</h1>
+    <p class="post-meta trip-meta">
+      <time class="dt-published" datetime="{{ page.date | date_to_xmlschema }}" itemprop="datePublished">
+        {{ page.date | date: "%b %-d, %Y" }}
+      </time>
+      {%- if page.location %} · <span itemprop="contentLocation">{{ page.location }}</span>{% endif %}
+      {%- if page.trip_dates %} · {{ page.trip_dates }}{% endif %}
+    </p>
+  </header>
+
+  {%- if page.description %}
+  <p class="trip-lede p-summary">{{ page.description }}</p>
+  {%- endif %}
+
+  {%- if page.cover %}
+  {%- assign cover_data = site.data.post_images[page.cover] %}
+  {%- assign cover_alt = page.title %}
+  {%- if cover_data.set %}{% capture cover_name %}{% include photo-name.html set=cover_data.set n=cover_data.n %}{% endcapture %}{% assign cover_alt = cover_name | default: page.title %}{% endif %}
+  <figure class="trip-cover">
+    {% include post-image.html path=page.cover alt=cover_alt sizes="(max-width: 800px) calc(100vw - 30px), 740px" loading="eager" fetchpriority="high" itemprop="image" %}
+  </figure>
+  {%- endif %}
+
+  <div class="post-content e-content" itemprop="articleBody">
+    {{ content }}
+  </div>
+
+  {%- if page.albums and page.albums.size > 0 %}
+  {%- assign photo_pages = site.pages | where: "layout", "photo_set" %}
+  <section class="trip-albums">
+    <h2>Photo series from this trip</h2>
+    <div class="photo-grid">
+      {%- for set in page.albums %}
+        {%- assign album = photo_pages | where_exp: "p", "p.photos.set == set" | first %}
+        {%- if album %}
+          {% include album-tile.html album=album %}
+        {%- endif %}
+      {%- endfor %}
+    </div>
+  </section>
+  {%- endif %}
+
+  <p style="margin-top: 3rem;"><a href="{{ '/posts/' | relative_url }}">All posts</a></p>
+
+  <a class="u-url" href="{{ page.url | relative_url }}" hidden></a>
+</article>
