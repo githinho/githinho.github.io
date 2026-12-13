@@ -8,7 +8,7 @@ trip_dates: June 2025               # optional, free text
 description: >-
   One or two sentences about the trip. Shown at the top of the post
   and on the home page and Posts list.
-cover: /images/photos/lisboa/lisboa-1.jpg   # optional, any image in the repo
+image: /images/photos/lisboa/lisboa-1.jpg   # optional cover photo, any image in the repo; also the preview image when the post is shared
 albums: [lisboa]                    # optional, photo series (folder names in images/photos/) shown under the post
 ---
 

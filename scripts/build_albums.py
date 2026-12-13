@@ -9,7 +9,7 @@ For every folder in images/photos/<album>/ that holds <album>-1.jpg, <album>-2.j
   * makes sure _data/photo_names/<album>.yml lists every photo number, so each photo can get
     a name (shown as its caption and used as its alt text); names already filled in are kept,
   * makes light WebP copies, in several widths, of the photos used in trip posts
-    (covers and {% include trip-photo.html %}), in images/sized/, listed in _data/post_images.yml.
+    (the `image:` cover and {% include trip-photo.html %}), in images/sized/, listed in _data/post_images.yml.
 
 Run it from the repository root after adding or changing photos:
 
@@ -123,7 +123,8 @@ def post_image_paths():
     paths = set()
     for post in sorted(POSTS.glob("*.m*d*")):
         text = post.read_text(encoding="utf-8")
-        for m in re.finditer(r"^cover:\s*[\"']?(/images/[^\s\"'#]+)", text, re.MULTILINE):
+        # The cover photo: `image: /images/...` or `image:` with `path: /images/...` under it.
+        for m in re.finditer(r"^(?:image:|\s+path:)\s*[\"']?(/images/[^\s\"'#]+)", text, re.MULTILINE):
             paths.add(m.group(1))
         for inc in re.finditer(r"{%-?\s*include\s+trip-photo\.html(.*?)-?%}", text, re.DOTALL):
             args = dict(re.findall(r"(\w+)=\s*[\"']?([^\s\"']+)", inc.group(1)))
@@ -141,6 +142,7 @@ def build_post_images():
         "# Light WebP copies of the images used in trip posts, keyed by the original image path.",
         "",
     ]
+    made = set()
     for path in post_image_paths():
         src = ROOT / path.lstrip("/")
         if not src.exists():
@@ -153,6 +155,7 @@ def build_post_images():
             stem = Path(path).with_suffix("")
             for x in widths:
                 dst = SIZED / f"{stem.relative_to('/images')}-{x}.webp"
+                made.add(dst)
                 if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
                     continue
                 dst.parent.mkdir(parents=True, exist_ok=True)
@@ -166,6 +169,11 @@ def build_post_images():
                 with Image.open(thumb) as t:
                     entry += f", jpg: /images/photos/{m.group(1)}/thumbs/{src.name}, jw: {t.size[0]}"
         lines.append(f'"{path}": {{{entry}}}')
+    # Remove copies of images that no post uses any more.
+    for old in SIZED.rglob("*.webp") if SIZED.exists() else []:
+        if old not in made:
+            old.unlink()
+            print(f"Removed {old.relative_to(ROOT)} (no post uses it now)")
     POST_IMAGES.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Wrote {POST_IMAGES.relative_to(ROOT)} ({len(lines) - 3} images)")
 
