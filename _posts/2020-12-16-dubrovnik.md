@@ -14,10 +14,10 @@ Start of November, sunny weekend and a minimal number of tourists resulted with 
 
 [The first - Lokrum]({{ site.baseurl }}{% link _photos/lokrum.md %}) is on an island next to the city of Dubrovnik.
 
-{% include trip-photo.html set="lokrum" n=3 %}
+{% include trip-photo.html set="lokrum" n=3 caption="Lokrum" %}
 
 [The second - Dubrovnik]({{ site.baseurl }}{% link _photos/dubrovnik.md %}) covers the old town. This is the main and biggest series.
 
 [The third - Lovrijenac]({{ site.baseurl }}{% link _photos/lovrijenac.md %}) is on the fortress Lovrijenac outside the western wall of the city of Dubrovnik.
 
-{% include trip-photo.html set="lovrijenac" n=4 %}
+{% include trip-photo.html set="lovrijenac" n=4 caption="Lovrijenac" %}

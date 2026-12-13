@@ -5,10 +5,9 @@
 {%- assign album = include.album -%}
 {%- assign set = album.photos.set -%}
 {%- assign cover = set | append: "-" | append: album.photos.main | append: ".jpg" -%}
-{%- capture cover_name -%}{% include photo-name.html set=set n=album.photos.main %}{%- endcapture -%}
 <a href="{{ album.url | relative_url }}" class="photo-tile" data-country="{{ album.country }}">
   <img src="{{ '/images/photos/' | relative_url }}{{ set }}/{% if site.data.albums[set] %}thumbs/{% endif %}{{ cover }}"
-       alt="{{ cover_name | default: album.title | escape }}"
+       alt="{{ album.title | escape }}"
        loading="{% if include.eager %}eager{% else %}lazy{% endif %}"
        decoding="async">
   <div class="caption">

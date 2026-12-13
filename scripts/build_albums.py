@@ -6,8 +6,6 @@ For every folder in images/photos/<album>/ that holds <album>-1.jpg, <album>-2.j
   * records each photo's width and height in _data/albums.yml (the site uses this to
     lay out photos without jumping and to size the lightbox),
   * creates a starter _photos/<album>.md if the album has no page yet,
-  * makes sure _data/photo_names/<album>.yml lists every photo number, so each photo can get
-    a name (shown as its caption and used as its alt text); names already filled in are kept,
   * makes light WebP copies, in several widths, of the photos used in trip posts
     (the `image:` cover and {% include trip-photo.html %}), in images/sized/, listed in _data/post_images.yml.
 
@@ -32,7 +30,6 @@ ROOT = Path(__file__).resolve().parent.parent
 PHOTOS = ROOT / "images" / "photos"
 PAGES = ROOT / "_photos"
 DATA = ROOT / "_data" / "albums.yml"
-NAMES = ROOT / "_data" / "photo_names"
 POSTS = ROOT / "_posts"
 SIZED = ROOT / "images" / "sized"
 POST_IMAGES = ROOT / "_data" / "post_images.yml"
@@ -89,35 +86,6 @@ photos:
 """
 
 
-def update_names(album, title, numbers):
-    """Add a line for every photo number missing from _data/photo_names/<album>.yml. Never changes a filled-in name."""
-    path = NAMES / f"{album}.yml"
-    text = path.read_text(encoding="utf-8") if path.exists() else (
-        f"# Photo names for {title} (images/photos/{album}/{album}-N.jpg).\n"
-        "# Write a name after each number. It is shown under the photo and in the lightbox,\n"
-        "# and screen readers and search engines read it as the photo's description.\n"
-        "# A number with no name falls back to \"Photo N from <album title>\".\n"
-        "# Put names with a colon or # in quotes, e.g. 7: \"Split: the Riva at night\"\n"
-    )
-    have = {int(n) for n in re.findall(r"^(\d+):", text, re.MULTILINE)}
-    missing = [n for n in numbers if n not in have]
-    if not missing:
-        return 0
-    if not text.endswith("\n"):
-        text += "\n"
-    text += "".join(f"{n}:\n" for n in missing)
-    NAMES.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
-    return len(missing)
-
-
-def album_title(page):
-    if page is None:
-        return None
-    m = re.search(r"^title:\s*(.+)$", page.read_text(encoding="utf-8"), re.MULTILINE)
-    return m.group(1).strip().strip("\"'") if m else None
-
-
 def post_image_paths():
     """Site paths (/images/...) of every image used in a trip post: covers and trip-photo includes."""
     paths = set()
@@ -163,7 +131,6 @@ def build_post_images():
         entry = f"w: {w}, h: {h}, webp: [{', '.join(map(str, widths))}]"
         m = re.fullmatch(r"/images/photos/([^/]+)/\1-(\d+)\.jpe?g", path)
         if m:
-            entry += f", set: {m.group(1)}, n: {m.group(2)}"
             thumb = src.parent / "thumbs" / src.name
             if thumb.exists():
                 with Image.open(thumb) as t:
@@ -204,9 +171,6 @@ def main():
             page = PAGES / f"{album}.md"
             page.write_text(starter_page(album, len(photos)), encoding="utf-8")
             print(f"Created {page.relative_to(ROOT)}: fill in title, description, year and country.")
-        added = update_names(album, album_title(pages.get(album)) or album, numbers)
-        if added:
-            print(f"{album}: added {added} empty name lines to _data/photo_names/{album}.yml")
         print(f"{album}: {len(photos)} photos")
     DATA.parent.mkdir(exist_ok=True)
     DATA.write_text("\n".join(lines) + "\n", encoding="utf-8")

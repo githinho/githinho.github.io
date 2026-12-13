@@ -1,6 +1,0 @@
-{%- comment -%}
-  The name of one photo from a series, from _data/photo_names/<set>.yml. Outputs nothing if it has no name yet.
-  Usage: {% capture name %}{% include photo-name.html set="dubrovnik" n=15 %}{% endcapture %}
-{%- endcomment -%}
-{%- assign _photo_n = include.n | plus: 0 -%}
-{{- site.data.photo_names[include.set][_photo_n] | strip -}}

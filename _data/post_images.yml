@@ -1,7 +1,7 @@
 # Made by scripts/build_albums.py. Do not edit by hand; re-run the script instead.
 # Light WebP copies of the images used in trip posts, keyed by the original image path.
 
-"/images/photos/dalit/dalit-20.jpg": {w: 1800, h: 1200, webp: [480, 800, 1200, 1600], set: dalit, n: 20, jpg: /images/photos/dalit/thumbs/dalit-20.jpg, jw: 800}
-"/images/photos/dubrovnik/dubrovnik-15.jpg": {w: 1800, h: 1200, webp: [480, 800, 1200, 1600], set: dubrovnik, n: 15, jpg: /images/photos/dubrovnik/thumbs/dubrovnik-15.jpg, jw: 800}
-"/images/photos/lokrum/lokrum-3.jpg": {w: 1800, h: 1200, webp: [480, 800, 1200, 1600], set: lokrum, n: 3, jpg: /images/photos/lokrum/thumbs/lokrum-3.jpg, jw: 800}
-"/images/photos/lovrijenac/lovrijenac-4.jpg": {w: 1800, h: 1200, webp: [480, 800, 1200, 1600], set: lovrijenac, n: 4, jpg: /images/photos/lovrijenac/thumbs/lovrijenac-4.jpg, jw: 800}
+"/images/photos/dalit/dalit-20.jpg": {w: 1800, h: 1200, webp: [480, 800, 1200, 1600], jpg: /images/photos/dalit/thumbs/dalit-20.jpg, jw: 800}
+"/images/photos/dubrovnik/dubrovnik-15.jpg": {w: 1800, h: 1200, webp: [480, 800, 1200, 1600], jpg: /images/photos/dubrovnik/thumbs/dubrovnik-15.jpg, jw: 800}
+"/images/photos/lokrum/lokrum-3.jpg": {w: 1800, h: 1200, webp: [480, 800, 1200, 1600], jpg: /images/photos/lokrum/thumbs/lokrum-3.jpg, jw: 800}
+"/images/photos/lovrijenac/lovrijenac-4.jpg": {w: 1800, h: 1200, webp: [480, 800, 1200, 1600], jpg: /images/photos/lovrijenac/thumbs/lovrijenac-4.jpg, jw: 800}

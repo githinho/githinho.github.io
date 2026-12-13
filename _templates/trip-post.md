@@ -14,10 +14,9 @@ albums: [lisboa]                    # optional, photo series (folder names in im
 
 Write the story of the trip here in Markdown.
 
-Add a photo from a photo series. Its caption is the photo's name from
-_data/photo_names/lisboa.yml; add caption="..." to use a different one:
+Add a photo from a photo series:
 
-{% include trip-photo.html set="lisboa" n=3 %}
+{% include trip-photo.html set="lisboa" n=3 caption="Optional caption" %}
 
 Or any other photo kept in the repo, e.g. in images/trips/2025-lisbon/:
 

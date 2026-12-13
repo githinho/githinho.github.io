@@ -29,17 +29,10 @@ layout: default
 
   {%- assign cover = page.image.path | default: page.image %}
   {%- if cover %}
-  {%- assign cover_data = site.data.post_images[cover] %}
-  {%- assign cover_name = "" %}
-  {%- if cover_data.set %}{% capture cover_name %}{% include photo-name.html set=cover_data.set n=cover_data.n %}{% endcapture %}{% endif %}
-  {%- assign cover_alt = cover_name | default: page.title %}
   <figure class="trip-cover">
     <a href="{{ cover | relative_url }}">
-      {%- include post-image.html path=cover alt=cover_alt sizes="(max-width: 800px) calc(100vw - 30px), 740px" loading="eager" fetchpriority="high" itemprop="image" -%}
+      {%- include post-image.html path=cover alt=page.title sizes="(max-width: 800px) calc(100vw - 30px), 740px" loading="eager" fetchpriority="high" itemprop="image" -%}
     </a>
-    {%- if cover_name != "" %}
-    <figcaption>{{ cover_name }}</figcaption>
-    {%- endif %}
   </figure>
   {%- endif %}
 

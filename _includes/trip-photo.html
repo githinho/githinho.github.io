@@ -1,30 +1,25 @@
 {%- comment -%}
-  A single photo inside a trip post. Its caption and alt text are the photo's name from
-  _data/photo_names/<set>.yml, unless you give a caption here.
+  A single photo inside a trip post, with an optional caption.
 
   From a photo series (images/photos/<set>/<set>-<n>.jpg):
-    {% include trip-photo.html set="dubrovnik" n=15 %}
     {% include trip-photo.html set="dubrovnik" n=15 caption="Old town from the walls" %}
 
-  Any other image in the repo (give it a caption, it has no name file):
+  Any other image in the repo:
     {% include trip-photo.html src="/images/trips/2025-lisbon/tram.jpg" caption="Tram 28" %}
 
   Run scripts/build_albums.py after adding a photo to a post, so it gets its light WebP copies.
 {%- endcomment -%}
 {%- if include.set -%}
   {%- capture photo_path -%}/images/photos/{{ include.set }}/{{ include.set }}-{{ include.n }}.jpg{%- endcapture -%}
-  {%- capture photo_name -%}{% include photo-name.html set=include.set n=include.n %}{%- endcapture -%}
 {%- else -%}
   {%- assign photo_path = include.src -%}
-  {%- assign photo_name = "" -%}
 {%- endif -%}
-{%- assign photo_caption = include.caption | default: photo_name -%}
-{%- assign photo_alt = photo_name | default: include.caption | default: page.title -%}
+{%- assign photo_alt = include.caption | default: page.title -%}
 <figure class="trip-photo">
   <a href="{{ photo_path | relative_url }}">
     {%- include post-image.html path=photo_path alt=photo_alt sizes="(max-width: 800px) calc(100vw - 30px), 740px" -%}
   </a>
-  {%- if photo_caption != "" %}
-  <figcaption>{{ photo_caption }}</figcaption>
+  {%- if include.caption %}
+  <figcaption>{{ include.caption }}</figcaption>
   {%- endif %}
 </figure>

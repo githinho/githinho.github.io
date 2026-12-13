@@ -22,10 +22,7 @@ layout: default
   .album-header h1 { margin-bottom: 0.25rem; }
   .album-meta { color: #828282; font-size: 0.95rem; }
   .album-description { margin: 0.75rem auto 0; max-width: 34em; }
-  .album-photo { margin: 0; padding: 2.5em 0; display: flex; flex-direction: column; align-items: center; }
-  .album-photo figcaption { color: #828282; font-size: 0.9rem; margin-top: 0.6rem; text-align: center; }
-  .pswp__name { position: absolute; left: 0; right: 0; bottom: 0; padding: 1rem 4rem 1.25rem; text-align: center; color: #fff; font-size: 0.95rem; text-shadow: 0 1px 3px rgba(0,0,0,0.8); pointer-events: none; }
-  .pswp__name:empty { display: none; }
+  .album-photo { margin: 0; padding: 2.5em 0; display: flex; justify-content: center; }
   .album-photo a { display: block; cursor: zoom-in; }
   .album-photo img { display: block; width: 100%; height: auto; background: #f0f0f0; }
   .album-nav { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e8e8e8; }
@@ -47,9 +44,8 @@ layout: default
   {%- if album_data %}
   {%- for p in album_data.photos %}
   {%- assign file = set | append: "-" | append: p.n | append: ".jpg" %}
-  {%- capture name %}{% include photo-name.html set=set n=p.n %}{% endcapture %}
   <figure class="album-photo" itemprop="associatedMedia" itemscope itemtype="http://schema.org/ImageObject">
-    <a href="{{ base }}{{ file }}" itemprop="contentUrl"{% if name != "" %} data-caption="{{ name | escape }}"{% endif %}
+    <a href="{{ base }}{{ file }}" itemprop="contentUrl"
        style="width: min(100%, calc(80vh * {{ p.w }} / {{ p.h }}));"
        data-pswp-width="{{ p.w }}" data-pswp-height="{{ p.h }}">
       <img src="{{ base }}{{ file }}"
@@ -58,23 +54,16 @@ layout: default
            width="{{ p.w }}" height="{{ p.h }}"
            style="aspect-ratio: {{ p.w }} / {{ p.h }};"
            {% if forloop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %} decoding="async"
-           itemprop="thumbnail" alt="{% if name != "" %}{{ name | escape }}{% else %}Photo {{ p.n }} from {{ page.title }}{% endif %}">
+           itemprop="thumbnail" alt="Photo {{ p.n }} from {{ page.title }}">
     </a>
-    {%- if name != "" %}
-    <figcaption itemprop="caption">{{ name }}</figcaption>
-    {%- endif %}
   </figure>
   {%- endfor %}
   {%- else %}
   {%- comment -%} No size data yet (scripts/build_albums.py not run): plain images. {%- endcomment -%}
   {%- for i in (1..page.photos.size) %}
   {%- assign file = set | append: "-" | append: i | append: ".jpg" %}
-  {%- capture name %}{% include photo-name.html set=set n=i %}{% endcapture %}
   <figure class="album-photo">
-    <img src="{{ base }}{{ file }}" loading="lazy" alt="{% if name != "" %}{{ name | escape }}{% else %}Photo {{ i }} from {{ page.title }}{% endif %}" style="max-height: 80vh;">
-    {%- if name != "" %}
-    <figcaption>{{ name }}</figcaption>
-    {%- endif %}
+    <img src="{{ base }}{{ file }}" loading="lazy" alt="Photo {{ i }} from {{ page.title }}" style="max-height: 80vh;">
   </figure>
   {%- endfor %}
   {%- endif %}
@@ -95,18 +84,6 @@ layout: default
     bgOpacity: 0.9,
     showHideAnimationType: 'fade',
     pswpModule: () => import('{{ "/assets/lib/photoswipe/photoswipe.esm.min.js" | relative_url }}'),
-  });
-  // Show the photo's name (from _data/photo_names/) at the bottom of the lightbox.
-  lightbox.on('uiRegister', () => {
-    lightbox.pswp.ui.registerElement({
-      name: 'name',
-      appendTo: 'root',
-      onInit: (el, pswp) => {
-        pswp.on('change', () => {
-          el.textContent = pswp.currSlide.data.element?.dataset.caption || '';
-        });
-      },
-    });
   });
   lightbox.init();
 </script>
