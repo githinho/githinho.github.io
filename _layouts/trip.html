@@ -6,7 +6,8 @@ layout: default
     location:    "Dubrovnik, Croatia"
     trip_dates:  "November 2020"
     description: one or two sentences, shown at the top and in post lists
-    cover:       /images/photos/<set>/<set>-<n>.jpg (or any image path in the repo)
+    image:       cover photo, /images/photos/<set>/<set>-<n>.jpg (or any image path in the repo).
+                 jekyll-seo-tag also uses it as the og:image / twitter:image share preview.
     albums:      [lokrum, dubrovnik]   photo series (the `set` names in _photos/) to show below the post
 {%- endcomment -%}
 <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
@@ -26,9 +27,10 @@ layout: default
   <p class="trip-lede p-summary">{{ page.description }}</p>
   {%- endif %}
 
-  {%- if page.cover %}
+  {%- assign cover = page.image.path | default: page.image %}
+  {%- if cover %}
   <figure class="trip-cover">
-    <img src="{{ page.cover | relative_url }}" alt="{{ page.title | escape }}" itemprop="image">
+    <a href="{{ cover | relative_url }}"><img src="{{ cover | relative_url }}" alt="{{ page.title | escape }}" itemprop="image"></a>
   </figure>
   {%- endif %}
 
@@ -55,3 +57,5 @@ layout: default
 
   <a class="u-url" href="{{ page.url | relative_url }}" hidden></a>
 </article>
+
+<script src="{{ '/assets/js/trip-lightbox.js' | relative_url }}" defer></script>
