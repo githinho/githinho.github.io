@@ -1,0 +1,34 @@
+{%- comment -%}
+  PhotoSwipe lightbox (self-hosted in assets/lib/photoswipe/), shared by album pages and trip posts.
+  Each opened link needs data-pswp-width and data-pswp-height (from _data/albums.yml or _data/post_images.yml).
+  A <figcaption> in the link's <figure>, if any, is shown under the photo.
+  Usage: {% include photoswipe.html gallery="#gallery" children="a" %}
+  Its CSS is added in _includes/head.html.
+{%- endcomment -%}
+<script type="module">
+  import PhotoSwipeLightbox from '{{ "/assets/lib/photoswipe/photoswipe-lightbox.esm.min.js" | relative_url }}';
+
+  const lightbox = new PhotoSwipeLightbox({
+    gallery: '{{ include.gallery }}',
+    children: '{{ include.children }}',
+    bgOpacity: 0.9,
+    showHideAnimationType: 'fade',
+    pswpModule: () => import('{{ "/assets/lib/photoswipe/photoswipe.esm.min.js" | relative_url }}'),
+  });
+  lightbox.on('uiRegister', () => {
+    lightbox.pswp.ui.registerElement({
+      name: 'caption',
+      order: 9,
+      isButton: false,
+      appendTo: 'root',
+      onInit: (el, pswp) => {
+        pswp.on('change', () => {
+          const cap = pswp.currSlide.data.element?.closest('figure')?.querySelector('figcaption');
+          el.textContent = cap ? cap.textContent.trim() : '';
+          el.hidden = !cap;
+        });
+      },
+    });
+  });
+  lightbox.init();
+</script>

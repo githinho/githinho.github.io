@@ -16,7 +16,8 @@
 {%- endif -%}
 {%- assign photo_alt = include.caption | default: page.title -%}
 <figure class="trip-photo">
-  <a href="{{ photo_path | relative_url }}">
+  {%- assign photo_size = site.data.post_images[photo_path] %}
+  <a href="{{ photo_path | relative_url }}"{% if photo_size %} data-pswp-width="{{ photo_size.w }}" data-pswp-height="{{ photo_size.h }}"{% endif %}>
     {%- include post-image.html path=photo_path alt=photo_alt sizes="(max-width: 800px) calc(100vw - 30px), 740px" -%}
   </a>
   {%- if include.caption %}

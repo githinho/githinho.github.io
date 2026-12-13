@@ -98,16 +98,5 @@ layout: default
 </nav>
 
 {%- if album_data %}
-<script type="module">
-  import PhotoSwipeLightbox from '{{ "/assets/lib/photoswipe/photoswipe-lightbox.esm.min.js" | relative_url }}';
-
-  const lightbox = new PhotoSwipeLightbox({
-    gallery: '#gallery',
-    children: 'a',
-    bgOpacity: 0.9,
-    showHideAnimationType: 'fade',
-    pswpModule: () => import('{{ "/assets/lib/photoswipe/photoswipe.esm.min.js" | relative_url }}'),
-  });
-  lightbox.init();
-</script>
+{% include photoswipe.html gallery="#gallery" children="a" %}
 {%- endif %}
