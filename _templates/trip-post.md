@@ -21,3 +21,5 @@ Add a photo from a photo series:
 Or any other photo kept in the repo, e.g. in images/trips/2025-lisbon/:
 
 {% include trip-photo.html src="/images/trips/2025-lisbon/tram.jpg" caption="Tram 28" %}
+
+Then run python3 scripts/build_albums.py, so the cover and photos get light WebP copies.

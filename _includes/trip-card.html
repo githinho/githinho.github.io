@@ -8,7 +8,7 @@
 <li class="trip-card{% if trip_cover %} has-cover{% endif %}">
   {%- if trip_cover %}
   <a class="trip-card-cover" href="{{ trip_url }}">
-    <img src="{{ trip_cover | relative_url }}" alt="{{ trip.title | escape }}" loading="lazy" decoding="async">
+    {% include post-image.html path=trip_cover alt=trip.title sizes="(min-width: 700px) 280px, calc(100vw - 30px)" %}
   </a>
   {%- endif %}
   <div>

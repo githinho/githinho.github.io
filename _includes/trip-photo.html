@@ -6,14 +6,19 @@
 
   Any other image in the repo:
     {% include trip-photo.html src="/images/trips/2025-lisbon/tram.jpg" caption="Tram 28" %}
+
+  Run scripts/build_albums.py after adding a photo to a post, so it gets its light WebP copies.
 {%- endcomment -%}
 {%- if include.set -%}
-  {%- capture photo_src -%}{{ site.baseurl }}/images/photos/{{ include.set }}/{{ include.set }}-{{ include.n }}.jpg{%- endcapture -%}
+  {%- capture photo_path -%}/images/photos/{{ include.set }}/{{ include.set }}-{{ include.n }}.jpg{%- endcapture -%}
 {%- else -%}
-  {%- capture photo_src -%}{{ include.src | relative_url }}{%- endcapture -%}
+  {%- assign photo_path = include.src -%}
 {%- endif -%}
+{%- assign photo_alt = include.caption | default: page.title -%}
 <figure class="trip-photo">
-  <a href="{{ photo_src }}"><img src="{{ photo_src }}" alt="{{ include.caption | default: page.title | escape }}" loading="lazy" decoding="async"></a>
+  <a href="{{ photo_path | relative_url }}">
+    {%- include post-image.html path=photo_path alt=photo_alt sizes="(max-width: 800px) calc(100vw - 30px), 740px" -%}
+  </a>
   {%- if include.caption %}
   <figcaption>{{ include.caption }}</figcaption>
   {%- endif %}

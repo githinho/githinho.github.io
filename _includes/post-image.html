@@ -1,0 +1,28 @@
+{%- comment -%}
+  A light, responsive image for trip posts. The browser picks the smallest WebP copy that is sharp on its screen,
+  and older browsers get the 800px JPEG. The copies are made by scripts/build_albums.py (see _data/post_images.yml).
+  Usage: {% include post-image.html path="/images/photos/rome/rome-1.jpg" alt="..." sizes="740px" %}
+  Optional: loading="eager" fetchpriority="high"
+{%- endcomment -%}
+{%- assign _img = site.data.post_images[include.path] -%}
+{%- assign _full = include.path | relative_url -%}
+{%- assign _loading = include.loading | default: "lazy" -%}
+{%- if _img -%}
+  {%- assign _stem = include.path | remove_first: "/images/" | split: "." | pop | join: "." -%}
+  {%- capture _webp -%}
+    {%- for x in _img.webp -%}{{ "/images/sized/" | append: _stem | append: "-" | append: x | append: ".webp" | relative_url }} {{ x }}w{% unless forloop.last %}, {% endunless %}{%- endfor -%}
+  {%- endcapture -%}
+  {%- if _img.jpg -%}
+    {%- assign _src = _img.jpg | relative_url -%}
+    {%- capture _jpg %}{{ _src }} {{ _img.jw }}w, {{ _full }} {{ _img.w }}w{% endcapture -%}
+  {%- else -%}
+    {%- assign _src = _full -%}
+    {%- capture _jpg %}{{ _full }} {{ _img.w }}w{% endcapture -%}
+  {%- endif -%}
+<picture>
+  <source type="image/webp" srcset="{{ _webp }}" sizes="{{ include.sizes }}">
+  <img src="{{ _src }}" srcset="{{ _jpg }}" sizes="{{ include.sizes }}" width="{{ _img.w }}" height="{{ _img.h }}" alt="{{ include.alt | escape }}" loading="{{ _loading }}" decoding="async"{% if include.fetchpriority %} fetchpriority="{{ include.fetchpriority }}"{% endif %}{% if include.itemprop %} itemprop="{{ include.itemprop }}"{% endif %}>
+</picture>
+{%- else -%}
+<img src="{{ _full }}" alt="{{ include.alt | escape }}" loading="{{ _loading }}" decoding="async"{% if include.fetchpriority %} fetchpriority="{{ include.fetchpriority }}"{% endif %}{% if include.itemprop %} itemprop="{{ include.itemprop }}"{% endif %}>
+{%- endif -%}

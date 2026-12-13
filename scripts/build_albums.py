@@ -5,7 +5,9 @@ For every folder in images/photos/<album>/ that holds <album>-1.jpg, <album>-2.j
   * makes a small copy of each photo in images/photos/<album>/thumbs/ (800px on the long side),
   * records each photo's width and height in _data/albums.yml (the site uses this to
     lay out photos without jumping and to size the lightbox),
-  * creates a starter _photos/<album>.md if the album has no page yet.
+  * creates a starter _photos/<album>.md if the album has no page yet,
+  * makes light WebP copies, in several widths, of the photos used in trip posts
+    (the `image:` cover and {% include trip-photo.html %}), in images/sized/, listed in _data/post_images.yml.
 
 Run it from the repository root after adding or changing photos:
 
@@ -28,6 +30,11 @@ ROOT = Path(__file__).resolve().parent.parent
 PHOTOS = ROOT / "images" / "photos"
 PAGES = ROOT / "_photos"
 DATA = ROOT / "_data" / "albums.yml"
+POSTS = ROOT / "_posts"
+SIZED = ROOT / "images" / "sized"
+POST_IMAGES = ROOT / "_data" / "post_images.yml"
+POST_WIDTHS = (480, 800, 1200, 1600)
+WEBP_QUALITY = 78
 THUMB_LONG_EDGE = 800
 THUMB_QUALITY = 80
 
@@ -79,6 +86,65 @@ photos:
 """
 
 
+def post_image_paths():
+    """Site paths (/images/...) of every image used in a trip post: covers and trip-photo includes."""
+    paths = set()
+    for post in sorted(POSTS.glob("*.m*d*")):
+        text = post.read_text(encoding="utf-8")
+        # The cover photo: `image: /images/...` or `image:` with `path: /images/...` under it.
+        for m in re.finditer(r"^(?:image:|\s+path:)\s*[\"']?(/images/[^\s\"'#]+)", text, re.MULTILINE):
+            paths.add(m.group(1))
+        for inc in re.finditer(r"{%-?\s*include\s+trip-photo\.html(.*?)-?%}", text, re.DOTALL):
+            args = dict(re.findall(r"(\w+)=\s*[\"']?([^\s\"']+)", inc.group(1)))
+            if "set" in args and "n" in args:
+                paths.add(f"/images/photos/{args['set']}/{args['set']}-{args['n']}.jpg")
+            elif args.get("src", "").startswith("/images/"):
+                paths.add(args["src"])
+    return sorted(paths)
+
+
+def build_post_images():
+    """WebP copies of post images at POST_WIDTHS, plus the data the site needs to pick one per screen."""
+    lines = [
+        "# Made by scripts/build_albums.py. Do not edit by hand; re-run the script instead.",
+        "# Light WebP copies of the images used in trip posts, keyed by the original image path.",
+        "",
+    ]
+    made = set()
+    for path in post_image_paths():
+        src = ROOT / path.lstrip("/")
+        if not src.exists():
+            print(f"WARNING: a post uses {path}, which does not exist")
+            continue
+        with Image.open(src) as im:
+            im = ImageOps.exif_transpose(im).convert("RGB")
+            w, h = im.size
+            widths = [x for x in POST_WIDTHS if x < w] + ([w] if w <= POST_WIDTHS[-1] else [])
+            stem = Path(path).with_suffix("")
+            for x in widths:
+                dst = SIZED / f"{stem.relative_to('/images')}-{x}.webp"
+                made.add(dst)
+                if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime:
+                    continue
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                im.resize((x, round(h * x / w)), Image.LANCZOS).save(dst, "WEBP", quality=WEBP_QUALITY, method=6)
+        entry = f"w: {w}, h: {h}, webp: [{', '.join(map(str, widths))}]"
+        m = re.fullmatch(r"/images/photos/([^/]+)/\1-(\d+)\.jpe?g", path)
+        if m:
+            thumb = src.parent / "thumbs" / src.name
+            if thumb.exists():
+                with Image.open(thumb) as t:
+                    entry += f", jpg: /images/photos/{m.group(1)}/thumbs/{src.name}, jw: {t.size[0]}"
+        lines.append(f'"{path}": {{{entry}}}')
+    # Remove copies of images that no post uses any more.
+    for old in SIZED.rglob("*.webp") if SIZED.exists() else []:
+        if old not in made:
+            old.unlink()
+            print(f"Removed {old.relative_to(ROOT)} (no post uses it now)")
+    POST_IMAGES.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"Wrote {POST_IMAGES.relative_to(ROOT)} ({len(lines) - 3} images)")
+
+
 def main():
     pages = album_pages()
     lines = ["# Made by scripts/build_albums.py. Do not edit by hand; re-run the script instead.", ""]
@@ -109,6 +175,7 @@ def main():
     DATA.parent.mkdir(exist_ok=True)
     DATA.write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"Wrote {DATA.relative_to(ROOT)}")
+    build_post_images()
     for p in problems:
         print("WARNING:", p)
 

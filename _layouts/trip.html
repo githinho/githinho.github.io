@@ -30,7 +30,9 @@ layout: default
   {%- assign cover = page.image.path | default: page.image %}
   {%- if cover %}
   <figure class="trip-cover">
-    <a href="{{ cover | relative_url }}"><img src="{{ cover | relative_url }}" alt="{{ page.title | escape }}" itemprop="image"></a>
+    <a href="{{ cover | relative_url }}">
+      {%- include post-image.html path=cover alt=page.title sizes="(max-width: 800px) calc(100vw - 30px), 740px" loading="eager" fetchpriority="high" itemprop="image" -%}
+    </a>
   </figure>
   {%- endif %}
 
