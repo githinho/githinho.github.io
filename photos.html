@@ -6,7 +6,7 @@ description: "Photo series from my travels"
 ---
 {%- comment -%}
   Lists every album page (layout: photo_set, in _photos/), newest added first.
-  Tiles (_includes/album-tile.html) use the small copies in images/photos/<album>/thumbs/, made by scripts/build_albums.py.
+  Cover photos use the small copies in images/photos/<album>/thumbs/, made by scripts/build_albums.py.
 {%- endcomment -%}
 {%- assign photo_pages = site.pages | where: "layout", "photo_set" | sort: "added" | reverse -%}
 {%- assign total_photos = 0 -%}
@@ -57,8 +57,7 @@ description: "Photo series from my travels"
 
 <div class="photo-grid">
   {%- for photo_page in photo_pages %}
-  {%- assign eager = false %}{% if forloop.index <= 4 %}{% assign eager = true %}{% endif %}
-  {% include album-tile.html album=photo_page eager=eager %}
+  {% include album-tile.html album=photo_page %}
   {%- endfor %}
 </div>
 
