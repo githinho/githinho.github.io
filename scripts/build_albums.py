@@ -16,6 +16,9 @@ Run it from the repository root after adding or changing photos:
     pip3 install pillow   # once
     python3 scripts/build_albums.py
 
+`python3 scripts/build_albums.py --check` changes nothing and only reports photos that have not been
+processed yet (no thumbnail, WebP copy, album data or page). The build check on pull requests runs it.
+
 It only remakes thumbnails and WebP copies whose photo changed, so re-running it is cheap.
 """
 import datetime
@@ -26,7 +29,7 @@ from pathlib import Path
 try:
     from PIL import Image, ImageOps
 except ImportError:
-    sys.exit("Pillow is missing. Install it with: pip3 install pillow")
+    Image = ImageOps = None  # only needed to build, not for --check
 
 ROOT = Path(__file__).resolve().parent.parent
 PHOTOS = ROOT / "images" / "photos"
@@ -167,9 +170,7 @@ def main():
     problems = []
     for folder in sorted(p for p in PHOTOS.iterdir() if p.is_dir()):
         album = folder.name
-        photos = sorted(
-            (n, p) for p in folder.iterdir() if p.is_file() and (n := photo_number(p, album))
-        )
+        photos = album_photos(folder)
         if not photos:
             continue
         numbers = [n for n, _ in photos]
@@ -197,5 +198,45 @@ def main():
         print("WARNING:", p)
 
 
+def album_photos(folder):
+    album = folder.name
+    return sorted((n, p) for p in folder.iterdir() if p.is_file() and (n := photo_number(p, album)))
+
+
+def check():
+    """List what a run of this script would still have to make. Needs no Pillow and writes nothing."""
+    missing = []
+    pages = album_pages()
+    data = DATA.read_text(encoding="utf-8") if DATA.exists() else ""
+    for folder in sorted(p for p in PHOTOS.iterdir() if p.is_dir()):
+        album = folder.name
+        photos = album_photos(folder)
+        if not photos:
+            continue
+        m = re.search(rf"^{re.escape(album)}:\n  count: (\d+)", data, re.MULTILINE)
+        if not m or int(m.group(1)) != len(photos):
+            missing.append(f"{album}: {len(photos)} photos, but _data/albums.yml does not list them all")
+        if album not in pages:
+            missing.append(f"{album}: no page in _photos/")
+        for _, src in photos:
+            for copy in (folder / "thumbs" / src.name, folder / "web" / f"{src.stem}.webp"):
+                if not copy.exists():
+                    missing.append(f"{copy.relative_to(ROOT)} is missing")
+    posts = POST_IMAGES.read_text(encoding="utf-8") if POST_IMAGES.exists() else ""
+    for path in post_image_paths():
+        if f'"{path}":' not in posts:
+            missing.append(f"{path} is used in a post but has no light copies in _data/post_images.yml")
+    for line in missing:
+        print("MISSING:", line)
+    if missing:
+        sys.exit(f"{len(missing)} missing. Run python3 scripts/build_albums.py and commit what it makes.")
+    print("All photos are processed.")
+
+
 if __name__ == "__main__":
-    main()
+    if "--check" in sys.argv[1:]:
+        check()
+    elif Image is None:
+        sys.exit("Pillow is missing. Install it with: pip3 install pillow")
+    else:
+        main()

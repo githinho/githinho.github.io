@@ -1,0 +1,25 @@
+# Checks every pull request (and master) before it goes live on Vercel:
+# 1. every photo has been processed by scripts/build_albums.py (thumbnail, WebP copy, album data, page),
+# 2. the Jekyll site builds.
+name: Build check
+
+on:
+  pull_request:
+  push:
+    branches: [master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Check that all photos are processed
+        run: python3 scripts/build_albums.py --check
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true # Ruby version comes from .ruby-version
+
+      - name: Build the site
+        run: bundle exec jekyll build
