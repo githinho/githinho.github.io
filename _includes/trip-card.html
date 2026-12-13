@@ -4,10 +4,11 @@
 {%- endcomment -%}
 {%- assign trip = include.post -%}
 {%- assign trip_url = trip.url | relative_url -%}
-<li class="trip-card{% if trip.cover %} has-cover{% endif %}">
-  {%- if trip.cover %}
+{%- assign trip_cover = trip.image.path | default: trip.image -%}
+<li class="trip-card{% if trip_cover %} has-cover{% endif %}">
+  {%- if trip_cover %}
   <a class="trip-card-cover" href="{{ trip_url }}">
-    <img src="{{ trip.cover | relative_url }}" alt="{{ trip.title | escape }}" loading="lazy" decoding="async">
+    <img src="{{ trip_cover | relative_url }}" alt="{{ trip.title | escape }}" loading="lazy" decoding="async">
   </a>
   {%- endif %}
   <div>

@@ -5,7 +5,7 @@ location: Dubrovnik, Croatia
 trip_dates: November 2020
 description: >-
   A sunny November weekend in Dubrovnik with almost no tourists, and three photo series from it.
-cover: /images/photos/dubrovnik/dubrovnik-15.jpg
+image: /images/photos/dubrovnik/dubrovnik-15.jpg
 albums: [lokrum, dubrovnik, lovrijenac]
 ---
 
@@ -14,7 +14,7 @@ Start of November, sunny weekend and a minimal number of tourists resulted with 
 
 [The first - Lokrum]({{ site.baseurl }}{% link _photos/lokrum.md %}) is on an island next to the city of Dubrovnik.
 
-{% include trip-photo.html set="lokrum" n=9 caption="Lokrum" %}
+{% include trip-photo.html set="lokrum" n=3 caption="Lokrum" %}
 
 [The second - Dubrovnik]({{ site.baseurl }}{% link _photos/dubrovnik.md %}) covers the old town. This is the main and biggest series.
 
