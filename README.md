@@ -31,7 +31,7 @@ bundle exec jekyll serve
    - `description`: one or two sentences, shown at the top of the post and in the post lists
    - `location`, `trip_dates`: optional, shown under the title
    - `image`: optional cover photo, e.g. `/images/photos/rome/rome-1.jpg`. It is also the preview image when the post is shared on social media or in chat apps
-   - `albums`: optional list of photo series to show under the post, by their `set` name, e.g. `[rome, rome2]`
+   - `albums`: optional list of photo series to show under the post, by their `set` name, e.g. `[rome, rome2]`. Each of those album pages then links back to the post ("From the trip: ...").
 3. Write the story in Markdown. Add photos with
    `{% include trip-photo.html set="rome" n=3 caption="..." %}` for a photo from a series, or
    `{% include trip-photo.html src="/images/trips/2025-rome/x.jpg" %}` for any other image in the repo.
