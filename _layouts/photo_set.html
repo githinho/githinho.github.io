@@ -21,6 +21,9 @@ layout: default
   .album-header { text-align: center; margin: 1rem 0 2rem; }
   .album-header h1 { margin-bottom: 0.25rem; }
   .album-meta { color: #828282; font-size: 0.95rem; }
+  .album-map { color: inherit; white-space: nowrap; }
+  .album-map:hover { color: #d9480f; text-decoration: none; }
+  .album-map svg { vertical-align: -2px; margin-right: 2px; }
   .album-description { margin: 0.75rem auto 0; max-width: 34em; }
   .album-trip { margin: 0.75rem 0 0; font-size: 0.95rem; }
   .album-photo { margin: 0; padding: 2.5em 0; display: flex; justify-content: center; }
@@ -36,7 +39,10 @@ layout: default
 
 <header class="album-header">
   <h1>{{ page.title }}</h1>
-  <div class="album-meta">{% include album-meta.html album=page %}</div>
+  {%- assign place = site.data.places[set] %}
+  <div class="album-meta">{% include album-meta.html album=page %}
+    {%- if place and place.lat and place.lng %} · <a class="album-map" href="https://www.openstreetmap.org/?mlat={{ place.lat }}&amp;mlon={{ place.lng }}#map=13/{{ place.lat }}/{{ place.lng }}" target="_blank" rel="noopener noreferrer" title="Show on a map (opens OpenStreetMap)"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Map</a>{% endif -%}
+  </div>
   {%- if page.description and page.description != "" and page.description != page.title %}
   <p class="album-description">{{ page.description }}</p>
   {%- endif %}
