@@ -2,17 +2,81 @@
 layout: default
 title: Photos
 permalink: /photos/
-description: "Photos"
+description: "Photo series from my travels"
 ---
-<!-- https://github.com/michaelx/jekyll-photos -->
+{%- comment -%}
+  Lists every album page (layout: photo_set, in _photos/), newest added first.
+  Cover photos use the small copies in images/photos/<album>/thumbs/, made by scripts/build_albums.py.
+{%- endcomment -%}
+{%- assign photo_pages = site.pages | where: "layout", "photo_set" | sort: "added" | reverse -%}
+{%- assign total_photos = 0 -%}
+{%- assign countries = "" | split: "" -%}
+{%- for a in photo_pages -%}
+  {%- assign n = site.data.albums[a.photos.set].count | default: a.photos.size -%}
+  {%- assign total_photos = total_photos | plus: n -%}
+  {%- if a.country and a.country != "" -%}{%- assign countries = countries | push: a.country -%}{%- endif -%}
+{%- endfor -%}
+{%- assign country_list = countries | uniq | sort -%}
 
-<h1>Photo series</h1>
-<div class="photo-grid">
-  {% comment %}
-    Get all "photo_set" pages and display a list with links to them.
-  {% endcomment %}
-  {% assign photo_pages = site.pages | where: "layout", "photo_set" | sort: "added" | reverse  %}
-  {% for photo_page in photo_pages %}
-    {% include album-tile.html album=photo_page %}
-  {% endfor %}
+<style>
+  .gallery-header { max-width: 900px; margin: 0 auto 1.5rem; }
+  .gallery-header h1 { margin-bottom: 0.25rem; }
+  .gallery-summary { color: #828282; margin-bottom: 1rem; }
+
+  .gallery-filters { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .gallery-filters button {
+    font: inherit;
+    font-size: 0.9rem;
+    padding: 0.3rem 0.8rem;
+    border: 1px solid #ccc;
+    border-radius: 999px;
+    background: #fff;
+    color: #111;
+    cursor: pointer;
+  }
+  .gallery-filters button[aria-pressed="true"] { background: #111; border-color: #111; color: #fff; }
+  .gallery-filters .count { opacity: 0.6; margin-left: 0.25rem; }
+
+  .photo-tile[hidden] { display: none; }
+</style>
+
+<div class="gallery-header">
+  <h1>Photo series</h1>
+  <p class="gallery-summary">
+    {{ photo_pages.size }} series · {{ total_photos }} photos · {{ country_list.size }} countries
+  </p>
+
+  <div class="gallery-filters" role="group" aria-label="Filter by country">
+    <button type="button" data-country="" aria-pressed="true">All<span class="count">{{ photo_pages.size }}</span></button>
+    {%- for c in country_list %}
+    {%- assign in_country = photo_pages | where: "country", c %}
+    <button type="button" data-country="{{ c }}" aria-pressed="false">{{ c }}<span class="count">{{ in_country.size }}</span></button>
+    {%- endfor %}
+  </div>
 </div>
+
+<div class="photo-grid">
+  {%- for photo_page in photo_pages %}
+  {% include album-tile.html album=photo_page %}
+  {%- endfor %}
+</div>
+
+<script>
+  (function () {
+    const buttons = document.querySelectorAll('.gallery-filters button');
+    const tiles = document.querySelectorAll('.photo-tile');
+
+    function show(country) {
+      buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.country === country)));
+      tiles.forEach(t => { t.hidden = country !== '' && t.dataset.country !== country; });
+    }
+
+    buttons.forEach(b => b.addEventListener('click', () => {
+      show(b.dataset.country);
+      history.replaceState(null, '', b.dataset.country ? '#' + encodeURIComponent(b.dataset.country) : location.pathname);
+    }));
+
+    const fromUrl = decodeURIComponent(location.hash.slice(1));
+    if (fromUrl && [...buttons].some(b => b.dataset.country === fromUrl)) show(fromUrl);
+  })();
+</script>
