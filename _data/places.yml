@@ -1,0 +1,53 @@
+# Where each photo series was taken, for the map on the Photos page.
+#
+# Keyed by the album's `photos.set` value (its image folder name), so
+# lisbon.md is `lisboa` and jarez.md is `jerez`.
+#
+# `guess: true` means the spot was guessed from the album's name and
+# description. Fix the numbers if needed and delete `guess: true` once
+# checked. Easiest way: right-click the spot on openstreetmap.org
+# ("Show address") or Google Maps and copy the two numbers, latitude first.
+#
+# An album with no entry here simply gets no pin.
+
+agrigento:     { lat: 37.2905, lng: 13.5853, guess: true }  # Valley of the Temples
+barcelona:     { lat: 41.3851, lng: 2.1734,  guess: true }
+berlin:        { lat: 52.5163, lng: 13.3777, guess: true }
+blato:         { lat: 42.9316, lng: 16.7957, guess: true }  # assumed Blato on Korčula
+brijuni:       { lat: 44.9133, lng: 13.7640, guess: true }
+cadiz:         { lat: 36.5298, lng: -6.2926, guess: true }
+carcassonne:   { lat: 43.2065, lng: 2.3637,  guess: true }  # La Cité
+cefalu:        { lat: 38.0386, lng: 14.0228, guess: true }
+cherny:        { lat: 51.4045, lng: 30.0542, guess: true }  # Pripyat
+dalit:         { lat: 45.5906, lng: 17.2247, guess: true }  # Daruvar
+dubrovnik:     { lat: 42.6411, lng: 18.1100, guess: true }  # Old Town
+gibraltar:     { lat: 36.1408, lng: -5.3536, guess: true }
+girona:        { lat: 41.9870, lng: 2.8249,  guess: true }
+granada:       { lat: 37.1761, lng: -3.5881, guess: true }  # Alhambra
+istanbul:      { lat: 41.0086, lng: 28.9802, guess: true }
+istra:         { lat: 45.3365, lng: 13.8286, guess: true }  # Motovun, between Hum and Labin
+jerez:         { lat: 36.6850, lng: -6.1261, guess: true }
+lisboa:        { lat: 38.7110, lng: -9.1366, guess: true }
+lokrum:        { lat: 42.6262, lng: 18.1210, guess: true }
+lovrijenac:    { lat: 42.6408, lng: 18.1037, guess: true }
+madrid:        { lat: 40.4168, lng: -3.7038, guess: true }
+malaga:        { lat: 36.7213, lng: -4.4214, guess: true }
+marbella:      { lat: 36.5101, lng: -4.8825, guess: true }
+palermo:       { lat: 38.1157, lng: 13.3615, guess: true }
+pamplona:      { lat: 42.8169, lng: -1.6432, guess: true }
+phuket:        { lat: 7.8846,  lng: 98.3884, guess: true }  # Old Town
+podgaric:      { lat: 45.6470, lng: 16.7640, guess: true }  # the monument
+prague:        { lat: 50.0875, lng: 14.4213, guess: true }
+rome:          { lat: 41.8986, lng: 12.4769, guess: true }
+rome2:         { lat: 41.9009, lng: 12.4833, guess: true }
+san-sebastian: { lat: 43.3183, lng: -1.9812, guess: true }
+sevilla:       { lat: 37.3862, lng: -5.9926, guess: true }
+split:         { lat: 43.5081, lng: 16.4402, guess: true }
+telascica:     { lat: 43.8900, lng: 15.1700, guess: true }
+toledo:        { lat: 39.8628, lng: -4.0273, guess: true }
+toulouse:      { lat: 43.6045, lng: 1.4440,  guess: true }
+veli-rat:      { lat: 44.1526, lng: 14.8223, guess: true }  # the lighthouse
+zadar:         { lat: 44.1150, lng: 15.2243, guess: true }
+zaragoza:      { lat: 41.6566, lng: -0.8786, guess: true }
+zeljava:       { lat: 44.8350, lng: 15.7450, guess: true }  # Željava air base
+zlatni-rat:    { lat: 43.2564, lng: 16.6346, guess: true }

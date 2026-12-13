@@ -46,6 +46,8 @@ description: "Photo series from my travels"
     {{ photo_pages.size }} series · {{ total_photos }} photos · {{ country_list.size }} countries
   </p>
 
+  {% include trip-map.html %}
+
   <div class="gallery-filters" role="group" aria-label="Filter by country">
     <button type="button" data-country="" aria-pressed="true">All<span class="count">{{ photo_pages.size }}</span></button>
     {%- for c in country_list %}
