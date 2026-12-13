@@ -2,6 +2,8 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Keep the site out of search engines. vercel.json sends the same as an X-Robots-Tag header, which also covers photos. -->
+    <meta name="robots" content="noindex">
     
     {%- seo -%}
   
@@ -10,8 +12,8 @@
     <link rel="stylesheet" href="/assets/main.css">
     <link rel="stylesheet" href="/assets/css/trips.css">
 
-    {%- if page.layout == "photo_set" %}
-    <!-- PhotoSwipe lightbox, only needed on album pages -->
+    {%- if page.layout == "photo_set" or page.layout == "trip" %}
+    <!-- PhotoSwipe lightbox, only needed on album pages and trip posts -->
     <link rel="stylesheet" href="{{ '/assets/lib/photoswipe/photoswipe.css' | relative_url }}">
     {%- endif %}
   

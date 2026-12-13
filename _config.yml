@@ -43,6 +43,7 @@ exclude:
   - README.md
   - scripts/
   - _templates
+  - vercel.json
 
 include:
   - _photos

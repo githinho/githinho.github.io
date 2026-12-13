@@ -58,6 +58,14 @@ Posts use the `trip` layout by default (set in `_config.yml`).
 
 The gallery at `/photos/` lists every page in `_photos/`, newest `added` first, with a filter by `country`.
 
+## Checks on pull requests
+
+[`.github/workflows/build.yml`](.github/workflows/build.yml) runs on every pull request. It fails if a photo was added without running `scripts/build_albums.py` (check locally with `python3 scripts/build_albums.py --check`), or if the site doesn't build.
+
+## Hidden from search
+
+Every page has `<meta name="robots" content="noindex">` (in `_includes/head.html`), and `vercel.json` sends an `X-Robots-Tag: noindex` header for every file, photos included. There is deliberately no `robots.txt` that blocks crawlers: search engines would then never see the noindex and could still list the pages by URL.
+
 ## License
 
 The code is licensed under MIT license ([LICENSE-CODE.md](LICENSE-CODE.md)). All images in the `images` folder are licensed under CC BY-SA 4.0 license ([LICENSE-IMAGES.md](LICENSE-IMAGES.md)).
