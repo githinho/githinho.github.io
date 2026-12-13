@@ -1,0 +1,25 @@
+{%- comment -%}
+  A trip post summary for lists: cover, title, date, location and short description.
+  Usage: {% include trip-card.html post=post %}
+{%- endcomment -%}
+{%- assign trip = include.post -%}
+{%- assign trip_url = trip.url | relative_url -%}
+<li class="trip-card{% if trip.cover %} has-cover{% endif %}">
+  {%- if trip.cover %}
+  <a class="trip-card-cover" href="{{ trip_url }}">
+    <img src="{{ trip.cover | relative_url }}" alt="{{ trip.title | escape }}" loading="lazy" decoding="async">
+  </a>
+  {%- endif %}
+  <div>
+    <h2><a class="post-link" href="{{ trip_url }}">{{ trip.title | escape }}</a></h2>
+    <div class="trip-meta">
+      <time datetime="{{ trip.date | date_to_xmlschema }}">{{ trip.date | date: "%b %-d, %Y" }}</time>
+      {%- if trip.location %} · {{ trip.location }}{% endif %}
+    </div>
+    {%- if trip.description %}
+    <p>{{ trip.description }}</p>
+    {%- else %}
+    <p>{{ trip.excerpt | strip_html | truncatewords: 40 }}</p>
+    {%- endif %}
+  </div>
+</li>

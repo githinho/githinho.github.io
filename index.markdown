@@ -7,30 +7,16 @@ title: Home
 permalink: 
 ---
 
-<ul class="post-list">
-    <!-- <h1>Latest Post</h1> -->
-    {% for post in site.posts limit:3 %}
-        <li>
-            <h2>
-                <a class="post-link" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
-            </h2>
-            <span class="post-meta">{{ post.date | date: "%b %-d, %Y" }}</span>
-        </li>
+<h1>Latest trips</h1>
 
-        {{ post.content }}
-    {% endfor %}
-
-    {%- if site.posts > 1 -%}
-        <h1>Recent Posts</h1>
-        {% for post in site.posts offset:1 %}
-            <li>
-                <h2>
-                    <a class="post-link" href="{{ post.url | prepend: site.baseurl }}">{{ post.title }}</a>
-                </h2>
-                <span class="post-meta">{{ post.date | date: "%b %-d, %Y" }}</span>
-            </li>
-
-            {{ post.content }}
-        {% endfor %}
-    {% endif %}
+<ul class="trip-list">
+  {%- for post in site.posts limit:3 %}
+    {% include trip-card.html post=post %}
+  {%- endfor %}
 </ul>
+
+{%- if site.posts.size > 3 %}
+<p style="margin-top: 2rem;"><a href="{{ '/posts/' | relative_url }}">All posts</a></p>
+{%- endif %}
+
+<p style="margin-top: 2rem;"><a href="{{ '/photos/' | relative_url }}">Browse all photo series</a></p>
