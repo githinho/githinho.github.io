@@ -11,9 +11,10 @@
     <link rel="stylesheet" href="/assets/main.css">
     <link rel="stylesheet" href="/assets/css/trips.css">
 
-    <!-- Import PhotoSwipe Styles -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.0/photoswipe.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/photoswipe/4.1.0/default-skin/default-skin.css">
+    {%- if page.layout == "photo_set" %}
+    <!-- PhotoSwipe lightbox, only needed on album pages -->
+    <link rel="stylesheet" href="{{ '/assets/lib/photoswipe/photoswipe.css' | relative_url }}">
+    {%- endif %}
   
     {%- feed_meta -%}
 

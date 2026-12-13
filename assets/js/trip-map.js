@@ -63,7 +63,7 @@
         '<em>' + a.count + ' photos &rarr;</em>' +
       '</a>';
     L.marker([a.lat, a.lng], { icon: pin, title: a.title, alt: a.title })
-      .bindPopup(html, { closeButton: false })
+      .bindPopup(html, { closeButton: false, autoPanPadding: [50, 50] })
       .addTo(clusters);
   });
 

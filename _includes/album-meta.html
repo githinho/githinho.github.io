@@ -1,0 +1,7 @@
+{%- comment -%}
+  One line like "Spain · 2022 · 8 photos" for an album page passed as include.album.
+{%- endcomment -%}
+{%- assign album_data = site.data.albums[include.album.photos.set] -%}
+{%- assign photo_count = album_data.count | default: include.album.photos.size -%}
+{%- capture parts -%}{% if include.album.country and include.album.country != "" %}{{ include.album.country }}|{% endif %}{% if include.album.year %}{{ include.album.year }}|{% endif %}{{ photo_count }} photo{% if photo_count != 1 %}s{% endif %}{%- endcapture -%}
+{{- parts | split: "|" | join: " · " -}}

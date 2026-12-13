@@ -1,13 +1,18 @@
 {%- comment -%}
   One album tile linking to a photo series page.
   Usage: {% include album-tile.html album=photo_page %}
+  Uses the small cover copy from images/photos/<set>/thumbs/ when scripts/build_albums.py has made it.
 {%- endcomment -%}
 {%- assign album = include.album -%}
-<a href="{{ album.url | prepend: site.baseurl }}" class="photo-tile">
-  <img src="{{ site.baseurl }}/images/photos/{{ album.photos.set }}/{{ album.photos.set }}-{{ album.photos.main }}.jpg"
+{%- assign set = album.photos.set -%}
+{%- assign cover = set | append: "-" | append: album.photos.main | append: ".jpg" -%}
+<a href="{{ album.url | relative_url }}" class="photo-tile" data-country="{{ album.country }}">
+  <img src="{{ '/images/photos/' | relative_url }}{{ set }}/{% if site.data.albums[set] %}thumbs/{% endif %}{{ cover }}"
        alt="{{ album.title }}"
        loading="lazy"
-       decoding="async"
-       fetchpriority="low">
-  <h3>{{ album.title }}</h3>
+       decoding="async">
+  <div class="caption">
+    <h3>{{ album.title }}</h3>
+    <div class="meta">{% include album-meta.html album=album %}</div>
+  </div>
 </a>
