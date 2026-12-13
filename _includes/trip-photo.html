@@ -1,0 +1,20 @@
+{%- comment -%}
+  A single photo inside a trip post, with an optional caption.
+
+  From a photo series (images/photos/<set>/<set>-<n>.jpg):
+    {% include trip-photo.html set="dubrovnik" n=15 caption="Old town from the walls" %}
+
+  Any other image in the repo:
+    {% include trip-photo.html src="/images/trips/2025-lisbon/tram.jpg" caption="Tram 28" %}
+{%- endcomment -%}
+{%- if include.set -%}
+  {%- capture photo_src -%}{{ site.baseurl }}/images/photos/{{ include.set }}/{{ include.set }}-{{ include.n }}.jpg{%- endcapture -%}
+{%- else -%}
+  {%- capture photo_src -%}{{ include.src | relative_url }}{%- endcapture -%}
+{%- endif -%}
+<figure class="trip-photo">
+  <a href="{{ photo_src }}"><img src="{{ photo_src }}" alt="{{ include.caption | default: page.title | escape }}" loading="lazy" decoding="async"></a>
+  {%- if include.caption %}
+  <figcaption>{{ include.caption }}</figcaption>
+  {%- endif %}
+</figure>

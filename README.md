@@ -23,6 +23,27 @@ bundle install
 bundle exec jekyll serve
 ```
 
+## Writing a trip post
+
+1. Copy [`_templates/trip-post.md`](_templates/trip-post.md) to `_posts/YYYY-MM-DD-short-name.md`.
+2. Fill in the front matter:
+   - `title`, `date` (required)
+   - `description`: one or two sentences, shown at the top of the post and in the post lists
+   - `location`, `trip_dates`: optional, shown under the title
+   - `image`: optional cover photo, e.g. `/images/photos/rome/rome-1.jpg`. It is also the preview image when the post is shared on social media or in chat apps
+   - `albums`: optional list of photo series to show under the post, by their `set` name, e.g. `[rome, rome2]`
+3. Write the story in Markdown. Add photos with
+   `{% include trip-photo.html set="rome" n=3 caption="..." %}` for a photo from a series, or
+   `{% include trip-photo.html src="/images/trips/2025-rome/x.jpg" %}` for any other image in the repo.
+4. Preview with `bundle exec jekyll serve` and open http://localhost:4000/posts/.
+
+Posts use the `trip` layout by default (set in `_config.yml`).
+
+## Adding a photo series
+
+1. Put the photos in `images/photos/<set>/` named `<set>-1.jpg`, `<set>-2.jpg`, ...
+2. Add `_photos/<set>.md` like the existing ones (`layout: photo_set`, `photos.set`, `photos.size`, `photos.main` for the cover photo).
+
 ## License
 
 The code is licensed under MIT license ([LICENSE-CODE.md](LICENSE-CODE.md)). All images in the `images` folder are licensed under CC BY-SA 4.0 license ([LICENSE-IMAGES.md](LICENSE-IMAGES.md)).

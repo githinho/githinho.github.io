@@ -1,0 +1,13 @@
+{%- comment -%}
+  One album tile linking to a photo series page.
+  Usage: {% include album-tile.html album=photo_page %}
+{%- endcomment -%}
+{%- assign album = include.album -%}
+<a href="{{ album.url | prepend: site.baseurl }}" class="photo-tile">
+  <img src="{{ site.baseurl }}/images/photos/{{ album.photos.set }}/{{ album.photos.set }}-{{ album.photos.main }}.jpg"
+       alt="{{ album.title }}"
+       loading="lazy"
+       decoding="async"
+       fetchpriority="low">
+  <h3>{{ album.title }}</h3>
+</a>
